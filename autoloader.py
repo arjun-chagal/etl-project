@@ -48,5 +48,26 @@ def latest_duplicate_customer_id(df: DataFrame):
 customers_latest_duplicates = latest_duplicate_customer_id(customers_bronze)
 
 
+"""
+This is bringing non-key, unwanted columns from latest_duplicate_custer_id DF. 
+
+customers_unique = customers_bronze.join(customers_latest_duplicates, ["customer_id", "created_timestamp"], "left")
+"""
+customers_unique= customers_bronze.join(customers_latest_duplicates.select(col("customer_id"), col("created_timestamp")), ["customer_id", "created_timestamp"], "left")
+
+
+#casting columns
+
+
+customers_unique = customers_unique.withColumn("customer_id", col("customer_id").cast(IntegerType()))
+customers_unique = customers_unique.withColumn("created_timestamp", col("created_timestamp").cast(TimestampType()))
+customers_unique = customers_unique.withColumn("date_of_birth", col("date_of_birth").cast(DateType()))
+customers_silver = customers_unique.withColumn("member_since", col("member_since").cast(DateType()))
+
+
+#writing customer data to silver
+
+customers_silver.write.format("delta").mode("append").save("../data/transformed-data(silver)/customers")
+
 
 spark.stop()
