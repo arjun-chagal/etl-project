@@ -16,16 +16,34 @@ builder = (
 )
 spark = configure_spark_with_delta_pip(builder).getOrCreate()
 
-"""
-transforming data in silver layer:
-
-removing null, keeping the latest data (deduplication)
-
-changing data to the right datatype
-"""
-
 
 #customers
+
+#readStream
+
+"""
+readStream options:
+
+format: to enable autoloader, you must select cloudFiles. 
+
+below are used in option()
+cloudFiles.option("cloudFiles.format", "json")
+cloudFiles.option("schemaLocation", "/location")
+inferColumnTypes
+schemaHints
+fileNotifications
+schemaHints:
+"""
+
+customers_auto_read = (spark.readStream.format("cloudFiles").option("cloudFiles.format", "json").
+                       option("cloudFiles.fileNotifications", True).
+                       option("cloudFiles.SchemaLocation", "../schema/customers").
+                       option("cloudFiles.inferColumnTypes", True).
+                       load("../data/landing-data/customers")
+                       )
+customers_auto_read.show()
+
+#writeStream
 
 
 
